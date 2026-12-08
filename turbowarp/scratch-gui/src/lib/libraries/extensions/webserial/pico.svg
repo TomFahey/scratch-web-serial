@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 372">
+  <rect width="600" height="372" fill="#1e293b"/>
+  <rect x="145" y="96" width="310" height="180" rx="16" fill="#14532d" stroke="#c51a4a" stroke-width="6"/>
+  <rect x="132" y="156" width="32" height="60" rx="5" fill="#cbd5e1"/>
+  <rect x="262" y="148" width="76" height="76" rx="8" fill="#0f172a" stroke="#94a3b8" stroke-width="3"/>
+  <text x="300" y="193" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="20" fill="#f8fafc">RP2040</text>
+  <rect x="192" y="168" width="34" height="36" rx="6" fill="#f8fafc"/>
+  <g fill="#facc15">
+    <circle cx="176" cy="116" r="5"/><circle cx="202" cy="116" r="5"/><circle cx="228" cy="116" r="5"/>
+    <circle cx="254" cy="116" r="5"/><circle cx="280" cy="116" r="5"/><circle cx="306" cy="116" r="5"/>
+    <circle cx="332" cy="116" r="5"/><circle cx="358" cy="116" r="5"/><circle cx="384" cy="116" r="5"/>
+    <circle cx="410" cy="116" r="5"/><circle cx="434" cy="116" r="5"/>
+    <circle cx="176" cy="256" r="5"/><circle cx="202" cy="256" r="5"/><circle cx="228" cy="256" r="5"/>
+    <circle cx="254" cy="256" r="5"/><circle cx="280" cy="256" r="5"/><circle cx="306" cy="256" r="5"/>
+    <circle cx="332" cy="256" r="5"/><circle cx="358" cy="256" r="5"/><circle cx="384" cy="256" r="5"/>
+    <circle cx="410" cy="256" r="5"/><circle cx="434" cy="256" r="5"/>
+  </g>
+</svg>

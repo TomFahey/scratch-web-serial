@@ -1,0 +1,9 @@
+{
+  "additionalFiles": "",
+  "compiler.optimization_flags": "-Os",
+  "customBuildProperties": "",
+  "fqbn": "esp32:esp32:esp32",
+  "hardwareFolders": "C:\\Users\\tom_f\\AppData\\Local\\Arduino15\\packages\\esp32\\hardware\\esp32\\4.0.0,C:\\Users\\tom_f\\AppData\\Local\\Arduino15\\packages\\esp32\\hardware\\esp32\\4.0.0",
+  "otherLibrariesFolders": "C:\\Users\\tom_f\\Documents\\Arduino\\libraries",
+  "sketchLocation": "J:\\GoogleDrive\\Programming\\CodeClub\\Web Serial Scratch\\firmware\\esp32\\esp32_webserial"
+}

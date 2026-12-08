@@ -1,0 +1,8 @@
+node_modules/
+web/dist/
+firmware/built/
+firmware/.mkc/
+turbowarp/*/node_modules/
+turbowarp/scratch-gui/build/
+turbowarp/scratch-gui/dist/
+*.log

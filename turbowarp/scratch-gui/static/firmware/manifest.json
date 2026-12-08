@@ -1,0 +1,65 @@
+﻿{
+    "version":  1,
+    "builtAt":  "2026-12-08T11:32:40Z",
+    "firmwares":  [
+                      {
+                          "id":  "microbit",
+                          "name":  "BBC micro:bit (V1 \u0026 V2)",
+                          "file":  "microbit-universal.hex",
+                          "url":  "/firmware/dist/microbit-universal.hex",
+                          "method":  "webusb",
+                          "size":  1382924
+                      },
+                      {
+                          "id":  "esp32",
+                          "name":  "ESP32 (Classic)",
+                          "file":  "esp32.bin",
+                          "url":  "/firmware/dist/esp32.bin",
+                          "method":  "esptool",
+                          "size":  4194304,
+                          "offset":  0
+                      },
+                      {
+                          "id":  "esp32s3",
+                          "name":  "ESP32-S3 (USB CDC)",
+                          "file":  "esp32s3.bin",
+                          "url":  "/firmware/dist/esp32s3.bin",
+                          "method":  "esptool",
+                          "size":  4194304,
+                          "offset":  0
+                      },
+                      {
+                          "id":  "esp32c3",
+                          "name":  "ESP32-C3 (USB CDC)",
+                          "file":  "esp32c3.bin",
+                          "url":  "/firmware/dist/esp32c3.bin",
+                          "method":  "esptool",
+                          "size":  4194304,
+                          "offset":  0
+                      },
+                      {
+                          "id":  "pico",
+                          "name":  "Raspberry Pi Pico",
+                          "file":  "pico.uf2",
+                          "url":  "/firmware/dist/pico.uf2",
+                          "method":  "uf2",
+                          "size":  159232
+                      },
+                      {
+                          "id":  "picow",
+                          "name":  "Raspberry Pi Pico W",
+                          "file":  "picow.uf2",
+                          "url":  "/firmware/dist/picow.uf2",
+                          "method":  "uf2",
+                          "size":  676864
+                      },
+                      {
+                          "id":  "pico2",
+                          "name":  "Raspberry Pi Pico 2",
+                          "file":  "pico2.uf2",
+                          "url":  "/firmware/dist/pico2.uf2",
+                          "method":  "uf2",
+                          "size":  158208
+                      }
+                  ]
+}

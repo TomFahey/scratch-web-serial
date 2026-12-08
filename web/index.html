@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>micro:bit Web Serial — TurboWarp Prototype &amp; Flasher</title>
+    <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>micro:bit Web Serial <span class="badge">Prototype v0.1</span></h1>
+            <p>Zero-install USB connection for Scratch / TurboWarp — with one-click WebUSB Universal Hex flashing.</p>
+        </header>
+
+        <div id="browserWarning" class="banner warn"></div>
+
+        <div class="grid">
+            <!-- Step 1: Multi-Board Firmware Flasher -->
+            <section class="card">
+                <h2>1. Flash Companion Firmware</h2>
+                <p class="desc">
+                    Flash directly from your browser: micro:bit via <strong>WebUSB</strong>, ESP32 via <strong>Web Serial</strong>, or Pico via <strong>UF2</strong>.
+                </p>
+
+                <div class="row" style="margin-bottom: 10px;">
+                    <label for="firmwareSelect" style="font-size:0.86rem; color:var(--muted);">Target:</label>
+                    <select id="firmwareSelect" class="text-input" style="flex:1;"></select>
+                </div>
+
+                <div class="row">
+                    <button id="btnFlashDefault" class="btn-primary" disabled>
+                        Flash Selected Firmware
+                    </button>
+                    <button id="btnDownloadFirmware" class="btn-secondary" disabled>
+                        Download File
+                    </button>
+                </div>
+
+                <label class="file-label" for="hexFileInput">
+                    Or flash a local micro:bit <code>.hex</code> file:
+                </label>
+                <input id="hexFileInput" type="file" accept=".hex" />
+
+                <div id="flashProgressWrap" class="progress-wrap">
+                    <div class="progress-bar">
+                        <div id="flashProgressFill" class="progress-fill"></div>
+                    </div>
+                </div>
+                <div id="flashStatus" class="status-text">Loading firmware catalog...</div>
+            </section>
+
+            <!-- Step 2: Launch TurboWarp -->
+            <section class="card">
+                <h2>2. Load in TurboWarp (Unsandboxed)</h2>
+                <p class="desc">
+                    Choose a board extension, copy its URL, and load it in TurboWarp with <strong>Run without sandbox</strong> checked.
+                </p>
+
+                <div class="row" style="margin-bottom: 10px;">
+                    <label for="boardSelect" style="font-size:0.86rem; color:var(--muted);">Board:</label>
+                    <select id="boardSelect" class="text-input" style="flex:1;">
+                        <option value="microbit">BBC micro:bit V1 &amp; V2 (microbit-webserial.js)</option>
+                        <option value="esp32">ESP32 / S3 / C3 (esp32-webserial.js)</option>
+                        <option value="pico">Raspberry Pi Pico / W / 2 (pico-webserial.js)</option>
+                    </select>
+                </div>
+
+                <input id="extUrlInput" class="url-box" type="text" readonly />
+
+                <div class="row">
+                    <button id="btnCopyUrl" class="btn-primary">Copy Extension URL</button>
+                    <a id="btnLaunchTurboWarp" class="btn btn-secondary" href="https://turbowarp.org/editor" target="_blank" rel="noopener">
+                        Open TurboWarp Editor
+                    </a>
+                </div>
+
+                <ol class="hint" style="padding-left: 18px; margin-bottom: 0;">
+                    <li>Select your board and click <strong>Copy Extension URL</strong>, then open TurboWarp.</li>
+                    <li>Click the blue <strong>Add Extension</strong> button (bottom-left) and scroll to the bottom for <strong>Custom Extension</strong>.</li>
+                    <li>Paste the URL, check <strong>Run without sandbox</strong>, and click <strong>Load</strong>.</li>
+                    <li>Click the <strong>Connect … (USB)</strong> button block in the new category.</li>
+                </ol>
+            </section>
+        </div>
+
+        <!-- Step 3: Live Hardware Tester -->
+        <section class="card">
+            <h2>3. Live Web Serial Hardware Tester</h2>
+            <p class="desc">
+                Verify the serial protocol and sensors right here before opening TurboWarp.
+                <strong>Disconnect here before connecting in TurboWarp</strong> (only one tab can hold a serial port at a time).
+            </p>
+
+            <div class="row">
+                <button id="btnSerialConnect" class="btn-primary">Connect micro:bit (Web Serial)</button>
+                <button id="btnSerialDisconnect" class="btn-danger" disabled>Disconnect</button>
+                <span id="serialStatus" class="status-text" style="margin-top:0;">Disconnected</span>
+            </div>
+
+            <div class="tester-grid">
+                <div>
+                    <div class="telemetry-grid">
+                        <div class="metric">
+                            <div class="label">Buttons</div>
+                            <div id="valButtons" class="val">A: 0 · B: 0</div>
+                        </div>
+                        <div class="metric">
+                            <div class="label">Tilt (X / Y)</div>
+                            <div id="valTilt" class="val">0 / 0</div>
+                        </div>
+                        <div class="metric">
+                            <div class="label">Pins (P0–P2)</div>
+                            <div id="valPins" class="val">0 · 0 · 0</div>
+                        </div>
+                        <div class="metric">
+                            <div class="label">Last Gesture</div>
+                            <div id="valGesture" class="val">—</div>
+                        </div>
+                        <div class="metric">
+                            <div class="label">V2 Logo / Mic</div>
+                            <div id="valV2" class="val">Logo: 0 · Mic: 0</div>
+                        </div>
+                        <div class="metric">
+                            <div class="label">Temp / Light</div>
+                            <div id="valEnv" class="val">0°C · 0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="label" style="font-size:0.8rem; color:var(--muted); text-transform:uppercase;">
+                        5×5 LED Matrix (click cells to send)
+                    </div>
+                    <div id="ledMatrix" class="led-matrix"></div>
+
+                    <div class="row" style="margin-bottom:10px;">
+                        <input id="txtDisplay" class="text-input" type="text" value="Hello!" maxlength="64" />
+                        <button id="btnSendText" class="btn-secondary" disabled>Send Text</button>
+                        <button id="btnClearLed" class="btn-secondary" disabled>Clear</button>
+                    </div>
+
+                    <div class="row">
+                        <button id="btnPlayTone" class="btn-secondary" disabled>Play 440Hz Tone</button>
+                        <button id="btnPlayHappy" class="btn-secondary" disabled>Play V2 Happy</button>
+                        <button id="btnStopSound" class="btn-secondary" disabled>Stop Sound</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script type="module" src="/app.js"></script>
+</body>
+</html>

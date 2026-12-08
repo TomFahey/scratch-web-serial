@@ -1,0 +1,21 @@
+{
+    "name": "scratch-webserial-firmware",
+    "version": "1.0.0",
+    "description": "Companion Universal Hex firmware for Scratch / TurboWarp Web Serial micro:bit extension (V1 & V2)",
+    "dependencies": {
+        "core": "*",
+        "microphone": "*"
+    },
+    "files": [
+        "main.ts"
+    ],
+    "testFiles": [],
+    "targetVersions": {
+        "target": "7.0.51",
+        "targetId": "microbit"
+    },
+    "supportedTargets": [
+        "microbit"
+    ],
+    "preferredEditor": "tsprj"
+}

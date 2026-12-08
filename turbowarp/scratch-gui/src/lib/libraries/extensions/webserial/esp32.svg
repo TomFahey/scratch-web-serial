@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 372">
+  <rect width="600" height="372" fill="#1e293b"/>
+  <rect x="190" y="56" width="220" height="260" rx="18" fill="#0f172a" stroke="#e74c3c" stroke-width="6"/>
+  <rect x="240" y="96" width="120" height="100" rx="8" fill="#cbd5e1"/>
+  <text x="300" y="154" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="28" fill="#0f172a">ESP32</text>
+  <rect x="268" y="274" width="64" height="32" rx="6" fill="#94a3b8"/>
+  <g fill="#f59e0b">
+    <circle cx="212" cy="95" r="7"/><circle cx="212" cy="125" r="7"/><circle cx="212" cy="155" r="7"/>
+    <circle cx="212" cy="185" r="7"/><circle cx="212" cy="215" r="7"/><circle cx="212" cy="245" r="7"/>
+    <circle cx="388" cy="95" r="7"/><circle cx="388" cy="125" r="7"/><circle cx="388" cy="155" r="7"/>
+    <circle cx="388" cy="185" r="7"/><circle cx="388" cy="215" r="7"/><circle cx="388" cy="245" r="7"/>
+  </g>
+</svg>
