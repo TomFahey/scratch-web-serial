@@ -20,8 +20,6 @@ Try it out at [Web Serial Scratch](https://tomfahey.github.io/scratch-web-serial
 
 ---
 
-Try it out at [Scratch Web Serial](https://tomfahey.github.io/scratch-web-serial/).
-
 ## Supported Boards
 
 | Board | Built-in Editor Extension | Standalone Extension | Companion Firmware | Protocol |
