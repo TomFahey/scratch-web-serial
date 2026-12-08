@@ -2,6 +2,7 @@
   "name": "microbit-webserial-scratch",
   "version": "0.1.0",
   "description": "Web Serial micro:bit extension for TurboWarp/Scratch with companion Universal Hex firmware and WebUSB flasher",
+  "license": "MIT",
   "private": true,
   "scripts": {
     "build:flasher": "esbuild web/flasher-src.js --bundle --format=esm --outfile=web/dist/flasher.bundle.js --minify",
