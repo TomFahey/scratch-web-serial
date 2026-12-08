@@ -2,6 +2,8 @@
 
 Plug-and-play USB Web Serial support for microcontrollers in the browser — **no Scratch Link required**.
 
+Try it out at [Scratch Web Serial](https://tomfahey.github.io/scratch-web-serial/).
+
 ## Supported Boards
 
 | Board | TurboWarp Extension | Companion Firmware | Protocol |
