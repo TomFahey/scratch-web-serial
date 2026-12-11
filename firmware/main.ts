@@ -29,9 +29,9 @@ let tickCount = 0
 let pendingText = ""
 let hasPendingText = false
 
-// Per-pin mode for P0, P1, P2: false = touch (default), true = analog input (0..1023)
-// Keeping touch and analog mutually exclusive per pin prevents ADC/touch hardware conflicts.
-let pinAnalogMode = [false, false, false]
+// Per-pin mode for P0, P1, P2: "T" = touch (default), "A" = analog (0..1023), "D" = digital (0/1)
+// Keeping touch, analog, and digital mutually exclusive per pin prevents hardware mode conflicts.
+let pinModes = ["T", "T", "T"]
 
 // Gesture listeners
 input.onGesture(Gesture.Shake, function () {
@@ -161,7 +161,9 @@ function handleCommand(raw: string) {
             let pinIdx = parseInt(payload.substr(0, colon))
             let mode = payload.substr(colon + 1).trim()
             if (pinIdx >= 0 && pinIdx <= 2) {
-                pinAnalogMode[pinIdx] = (mode == "A")
+                if (mode == "A" || mode == "D" || mode == "T") {
+                    pinModes[pinIdx] = mode
+                }
             }
         }
         return
@@ -218,24 +220,37 @@ basic.forever(function () {
     let tiltY = Math.clamp(-100, 100, Math.round(ay * 100 / 1024))
 
     let pinState = 0
+    let digitalState = 0
     let a0 = 0
     let a1 = 0
     let a2 = 0
 
-    if (pinAnalogMode[0]) {
+    if (pinModes[0] == "A") {
         a0 = pins.analogReadPin(AnalogPin.P0)
+    } else if (pinModes[0] == "D") {
+        if (pins.digitalReadPin(DigitalPin.P0) != 0) {
+            digitalState |= 1
+        }
     } else if (input.pinIsPressed(TouchPin.P0)) {
         pinState |= 1
     }
 
-    if (pinAnalogMode[1]) {
+    if (pinModes[1] == "A") {
         a1 = pins.analogReadPin(AnalogPin.P1)
+    } else if (pinModes[1] == "D") {
+        if (pins.digitalReadPin(DigitalPin.P1) != 0) {
+            digitalState |= 2
+        }
     } else if (input.pinIsPressed(TouchPin.P1)) {
         pinState |= 2
     }
 
-    if (pinAnalogMode[2]) {
+    if (pinModes[2] == "A") {
         a2 = pins.analogReadPin(AnalogPin.P2)
+    } else if (pinModes[2] == "D") {
+        if (pins.digitalReadPin(DigitalPin.P2) != 0) {
+            digitalState |= 4
+        }
     } else if (input.pinIsPressed(TouchPin.P2)) {
         pinState |= 4
     }
@@ -270,7 +285,8 @@ basic.forever(function () {
         cachedLight + "," +
         a0 + "," +
         a1 + "," +
-        a2
+        a2 + "," +
+        digitalState
     )
 
     basic.pause(50)

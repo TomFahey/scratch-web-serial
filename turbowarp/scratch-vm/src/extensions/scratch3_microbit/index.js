@@ -50,13 +50,14 @@ class MicroBit {
     }
 
     _resetState () {
-        this._pinAnalogMode = [false, false, false];
+        this._pinModes = ['T', 'T', 'T'];
         this._state = {
             btnA: false,
             btnB: false,
             tiltX: 0,
             tiltY: 0,
             pins: 0,
+            digitalPins: 0,
             analog: [0, 0, 0],
             logo: false,
             mic: 0,
@@ -90,6 +91,7 @@ class MicroBit {
             parseInt(fields[11], 10) || 0,
             parseInt(fields[12], 10) || 0
         ];
+        this._state.digitalPins = parseInt(fields[13], 10) || 0;
 
         const now = Date.now();
         if (gestures & 1) this._state.gestureAt.moved = now;
@@ -140,18 +142,28 @@ class MicroBit {
     readAnalogPin (pin) {
         if (!this.isConnected()) return 0;
         if (pin < 0 || pin > 2 || Number.isNaN(pin)) return 0;
-        if (!this._pinAnalogMode[pin]) {
-            this._pinAnalogMode[pin] = true;
+        if (this._pinModes[pin] !== 'A') {
+            this._pinModes[pin] = 'A';
             this._serial.sendCommand(`PINMODE:${pin}:A`);
         }
         return this._state.analog[pin] || 0;
     }
 
-    setPinMode (pin, isAnalog) {
+    isDigitalPinHigh (pin) {
+        if (!this.isConnected()) return false;
+        if (pin < 0 || pin > 2 || Number.isNaN(pin)) return false;
+        if (this._pinModes[pin] !== 'D') {
+            this._pinModes[pin] = 'D';
+            this._serial.sendCommand(`PINMODE:${pin}:D`);
+        }
+        return Boolean((this._state.digitalPins >>> pin) & 1);
+    }
+
+    setPinMode (pin, modeCode) {
         if (pin < 0 || pin > 2 || Number.isNaN(pin)) return;
-        this._pinAnalogMode[pin] = isAnalog;
+        this._pinModes[pin] = modeCode;
         if (this.isConnected()) {
-            this._serial.sendCommand(`PINMODE:${pin}:${isAnalog ? 'A' : 'T'}`);
+            this._serial.sendCommand(`PINMODE:${pin}:${modeCode}`);
         }
     }
 
@@ -389,6 +401,30 @@ class Scratch3MicroBitBlocks {
                     }
                 },
                 {
+                    opcode: 'readDigitalPin',
+                    text: 'digital reading on pin [PIN]',
+                    blockType: BlockType.REPORTER,
+                    arguments: {
+                        PIN: {
+                            type: ArgumentType.STRING,
+                            menu: 'touchPins',
+                            defaultValue: '0'
+                        }
+                    }
+                },
+                {
+                    opcode: 'isDigitalPinHigh',
+                    text: 'pin [PIN] is HIGH?',
+                    blockType: BlockType.BOOLEAN,
+                    arguments: {
+                        PIN: {
+                            type: ArgumentType.STRING,
+                            menu: 'touchPins',
+                            defaultValue: '0'
+                        }
+                    }
+                },
+                {
                     opcode: 'setPinMode',
                     text: 'set pin [PIN] mode to [MODE]',
                     blockType: BlockType.COMMAND,
@@ -472,7 +508,7 @@ class Scratch3MicroBitBlocks {
                 },
                 pinModes: {
                     acceptReporters: false,
-                    items: ['touch', 'analog']
+                    items: ['touch', 'analog', 'digital']
                 },
                 soundExpressions: {
                     acceptReporters: true,
@@ -582,10 +618,19 @@ class Scratch3MicroBitBlocks {
         return this._peripheral.readAnalogPin(parseInt(args.PIN, 10));
     }
 
+    readDigitalPin (args) {
+        return this._peripheral.isDigitalPinHigh(parseInt(args.PIN, 10)) ? 1 : 0;
+    }
+
+    isDigitalPinHigh (args) {
+        return this._peripheral.isDigitalPinHigh(parseInt(args.PIN, 10));
+    }
+
     setPinMode (args) {
         const pin = parseInt(args.PIN, 10);
-        const isAnalog = cast.toString(args.MODE).toLowerCase() === 'analog';
-        this._peripheral.setPinMode(pin, isAnalog);
+        const modeStr = cast.toString(args.MODE).toLowerCase();
+        const code = modeStr === 'analog' ? 'A' : (modeStr === 'digital' ? 'D' : 'T');
+        this._peripheral.setPinMode(pin, code);
     }
 
     playTone (args) {

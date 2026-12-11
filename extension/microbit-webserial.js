@@ -228,7 +228,8 @@
                             parseInt(fields[10], 10) || 0,
                             parseInt(fields[11], 10) || 0,
                             parseInt(fields[12], 10) || 0
-                        ]
+                        ],
+                        digitalPins: parseInt(fields[13], 10) || 0
                     };
                     if (this.onTelemetry) {
                         this.onTelemetry(telemetry);
@@ -348,13 +349,14 @@
         }
 
         _resetState() {
-            this._pinAnalogMode = [false, false, false];
+            this._pinModes = ['T', 'T', 'T'];
             this.state = {
                 btnA: false,
                 btnB: false,
                 tiltX: 0,
                 tiltY: 0,
                 pins: 0,
+                digitalPins: 0,
                 analog: [0, 0, 0],
                 logo: false,
                 mic: 0,
@@ -374,6 +376,7 @@
             this.state.tiltX = t.tiltX;
             this.state.tiltY = t.tiltY;
             this.state.pins = t.pins;
+            this.state.digitalPins = t.digitalPins || 0;
             this.state.analog = t.analog || [0, 0, 0];
             this.state.logo = t.logo;
             this.state.mic = t.mic;
@@ -578,6 +581,30 @@
                         }
                     },
                     {
+                        opcode: 'readDigitalPin',
+                        blockType: Scratch.BlockType.REPORTER,
+                        text: 'digital reading on pin [PIN]',
+                        arguments: {
+                            PIN: {
+                                type: Scratch.ArgumentType.STRING,
+                                menu: 'touchPins',
+                                defaultValue: '0'
+                            }
+                        }
+                    },
+                    {
+                        opcode: 'isDigitalPinHigh',
+                        blockType: Scratch.BlockType.BOOLEAN,
+                        text: 'pin [PIN] is HIGH?',
+                        arguments: {
+                            PIN: {
+                                type: Scratch.ArgumentType.STRING,
+                                menu: 'touchPins',
+                                defaultValue: '0'
+                            }
+                        }
+                    },
+                    {
                         opcode: 'setPinMode',
                         blockType: Scratch.BlockType.COMMAND,
                         text: 'set pin [PIN] mode to [MODE]',
@@ -650,7 +677,7 @@
                     },
                     pinModes: {
                         acceptReporters: false,
-                        items: ['touch', 'analog']
+                        items: ['touch', 'analog', 'digital']
                     },
                     soundExpressions: {
                         acceptReporters: true,
@@ -791,20 +818,36 @@
             if (!this.transport.connected) return 0;
             const pin = parseInt(args.PIN, 10);
             if (pin < 0 || pin > 2 || Number.isNaN(pin)) return 0;
-            if (!this._pinAnalogMode[pin]) {
-                this._pinAnalogMode[pin] = true;
+            if (this._pinModes[pin] !== 'A') {
+                this._pinModes[pin] = 'A';
                 this.transport.sendCommand(`PINMODE:${pin}:A`);
             }
             return this.state.analog[pin] || 0;
         }
 
+        readDigitalPin(args) {
+            return this.isDigitalPinHigh(args) ? 1 : 0;
+        }
+
+        isDigitalPinHigh(args) {
+            if (!this.transport.connected) return false;
+            const pin = parseInt(args.PIN, 10);
+            if (pin < 0 || pin > 2 || Number.isNaN(pin)) return false;
+            if (this._pinModes[pin] !== 'D') {
+                this._pinModes[pin] = 'D';
+                this.transport.sendCommand(`PINMODE:${pin}:D`);
+            }
+            return Boolean((this.state.digitalPins >>> pin) & 1);
+        }
+
         setPinMode(args) {
             const pin = parseInt(args.PIN, 10);
             if (pin < 0 || pin > 2 || Number.isNaN(pin)) return;
-            const isAnalog = String(args.MODE).toLowerCase() === 'analog';
-            this._pinAnalogMode[pin] = isAnalog;
+            const modeStr = String(args.MODE).toLowerCase();
+            const code = modeStr === 'analog' ? 'A' : (modeStr === 'digital' ? 'D' : 'T');
+            this._pinModes[pin] = code;
             if (this.transport.connected) {
-                this.transport.sendCommand(`PINMODE:${pin}:${isAnalog ? 'A' : 'T'}`);
+                this.transport.sendCommand(`PINMODE:${pin}:${code}`);
             }
         }
 

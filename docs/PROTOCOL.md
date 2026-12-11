@@ -31,7 +31,7 @@ If no valid `PONG:` response is received before timeout, the browser closes the 
 The micro:bit streams a compact state frame at **~25 Hz** (every 40 ms):
 
 ```text
-S:<btnA>,<btnB>,<tiltX>,<tiltY>,<gestures>,<pins>,<logo>,<mic>,<temp>,<light>,<a0>,<a1>,<a2>
+S:<btnA>,<btnB>,<tiltX>,<tiltY>,<gestures>,<pins>,<logo>,<mic>,<temp>,<light>,<a0>,<a1>,<a2>,<dmask>
 ```
 
 | Field | Type / Range | Description |
@@ -46,7 +46,8 @@ S:<btnA>,<btnB>,<tiltX>,<tiltY>,<gestures>,<pins>,<logo>,<mic>,<temp>,<light>,<a
 | `mic` | `0..255` | Microphone sound level (V2 only; `0` on V1) |
 | `temp` | integer | On-board temperature in °C |
 | `light` | `0..255` | LED matrix light level sensor |
-| `a0`, `a1`, `a2` | `0..1023` | 10-bit analog readings for P0, P1, P2 (active when pin is set to analog mode via `PINMODE`; `0` in touch mode) |
+| `a0`, `a1`, `a2` | `0..1023` | 10-bit analog readings for P0, P1, P2 (active when pin is set to analog mode `A`; `0` otherwise) |
+| `dmask` | bitmask (`0..7`) | Digital pin HIGH states (active when pin is set to digital mode `D`): `1` = P0, `2` = P1, `4` = P2 |
 
 ### Gesture Latching
 Because Scratch hat blocks (`when shaken`, `when moved`, `when jumped`) poll at ~30 FPS, the firmware latches gesture events for at least one telemetry interval (or ~200 ms) and clears the latch after transmitting so short shakes/jumps are never missed.
@@ -66,7 +67,7 @@ Commands are single ASCII lines terminated with `\n`. Unknown commands are safel
 | Play Tone | `TONE:<freq>,<ms>` | Plays a tone at `<freq>` Hz for `<ms>` ms (`0` ms = continuous until `STOP`, `freq=0` = stop) |
 | Stop Sound | `STOP` | Stops any currently playing tone or sound |
 | Play Sound (V2) | `SND:<name>` | Plays a built-in V2 expressive sound: `giggle`, `happy`, `hello`, `mysterious`, `sad`, `slide`, `soaring`, `spring`, `twinkle`, `yawn` |
-| Pin Mode | `PINMODE:<0\|1\|2>:<T\|A>` | Sets P0, P1, or P2 to `T` (touch, default) or `A` (analog ADC `0..1023`) |
+| Pin Mode | `PINMODE:<0\|1\|2>:<T\|A\|D>` | Sets P0, P1, or P2 to `T` (touch, default), `A` (analog ADC `0..1023`), or `D` (digital input `0/1`) |
 
 ### Outbound Throttling
 To prevent a Scratch `forever` loop from flooding the 115200-baud UART buffer, the browser transport coalesces / rate-limits display commands (`MAT`, `TXT`, `CLR`) with a ~30 ms minimum interval (latest-wins).
