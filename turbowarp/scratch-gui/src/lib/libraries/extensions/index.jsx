@@ -239,6 +239,26 @@ export default [
         helpLink: 'https://makecode.microbit.org/'
     },
     {
+        name: 'micro:bit #2 (USB)',
+        extensionId: 'microbit2',
+        collaborator: 'micro:bit · Web Serial (2nd Board)',
+        iconURL: microbitIconURL,
+        insetIconURL: microbitInsetIconURL,
+        description: 'Connect a second micro:bit over USB at the same time for 2-player games and multi-board projects.',
+        tags: ['hardware'],
+        featured: true,
+        disabled: false,
+        bluetoothRequired: false,
+        internetConnectionRequired: false,
+        launchPeripheralConnectionFlow: true,
+        useAutoScan: false,
+        useWebSerial: true,
+        connectionIconURL: microbitConnectionIconURL,
+        connectionSmallIconURL: microbitConnectionSmallIconURL,
+        connectingMessage: 'Connecting to micro:bit #2 over USB',
+        helpLink: 'https://makecode.microbit.org/'
+    },
+    {
         name: 'ESP32 (USB)',
         extensionId: 'esp32',
         collaborator: 'Espressif · Web Serial',

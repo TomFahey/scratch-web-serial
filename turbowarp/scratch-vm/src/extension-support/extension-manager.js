@@ -18,6 +18,7 @@ const defaultBuiltinExtensions = {
     wedo2: () => require('../extensions/scratch3_wedo2'),
     music: () => require('../extensions/scratch3_music'),
     microbit: () => require('../extensions/scratch3_microbit'),
+    microbit2: () => require('../extensions/scratch3_microbit2'),
     esp32: () => require('../extensions/scratch3_esp32'),
     pico: () => require('../extensions/scratch3_pico'),
     text2speech: () => require('../extensions/scratch3_text2speech'),

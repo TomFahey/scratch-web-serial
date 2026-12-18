@@ -11,6 +11,12 @@ const DAPLINK_FILTERS = [{usbVendorId: 0x0d28, usbProductId: 0x0204}];
 const TILT_THRESHOLD = 15;
 const GESTURE_HOLD_MS = 180;
 
+// 5x5 LED bitmasks briefly flashed on connect so students can tell micro:bit #1 from #2
+const CONNECT_BADGE_MATRICES = {
+    '1': '0010001100001000010001110',
+    '2': '0111000010011100100001110'
+};
+
 const MicroBitButtons = {
     A: 'A',
     B: 'B',
@@ -35,9 +41,10 @@ const MicroBitTiltDirection = {
  * Manage communication with a micro:bit over USB Web Serial (no Scratch Link required).
  */
 class MicroBit {
-    constructor (runtime, extensionId) {
+    constructor (runtime, extensionId, connectBadge = null) {
         this._runtime = runtime;
         this._extensionId = extensionId;
+        this._connectBadge = connectBadge;
         this._resetState();
 
         this._serial = new WebSerial(runtime, extensionId, {
@@ -99,12 +106,27 @@ class MicroBit {
         if (gestures & 4) this._state.gestureAt.jumped = now;
     }
 
-    scan () {
-        return this._serial.requestAndConnect(true);
+    _flashConnectBadge () {
+        const mat = this._connectBadge && CONNECT_BADGE_MATRICES[this._connectBadge];
+        if (!mat || !this.isConnected()) return;
+        this._serial.sendCommand(`MAT:${mat}`);
+        setTimeout(() => {
+            if (this.isConnected()) {
+                this._serial.sendCommand('CLR');
+            }
+        }, 650);
     }
 
-    connect (id) {
-        return this._serial.requestAndConnect(id !== 'any');
+    async scan () {
+        const ok = await this._serial.requestAndConnect(true);
+        if (ok) this._flashConnectBadge();
+        return ok;
+    }
+
+    async connect (id) {
+        const ok = await this._serial.requestAndConnect(id !== 'any');
+        if (ok) this._flashConnectBadge();
+        return ok;
     }
 
     disconnect () {
@@ -195,15 +217,23 @@ class Scratch3MicroBitBlocks {
         return 'micro:bit';
     }
 
+    static get CONNECT_BADGE () {
+        return '1';
+    }
+
     constructor (runtime) {
         this.runtime = runtime;
-        this._peripheral = new MicroBit(this.runtime, Scratch3MicroBitBlocks.EXTENSION_ID);
+        this._peripheral = new MicroBit(
+            this.runtime,
+            this.constructor.EXTENSION_ID,
+            this.constructor.CONNECT_BADGE
+        );
     }
 
     getInfo () {
-        return {
-            id: Scratch3MicroBitBlocks.EXTENSION_ID,
-            name: Scratch3MicroBitBlocks.EXTENSION_NAME,
+        const info = {
+            id: this.constructor.EXTENSION_ID,
+            name: this.constructor.EXTENSION_NAME,
             blockIconURI: blockIconURI,
             showStatusButton: true,
             blocks: [
@@ -519,6 +549,12 @@ class Scratch3MicroBitBlocks {
                 }
             }
         };
+        if (this.constructor.COLORS) {
+            info.color1 = this.constructor.COLORS.color1;
+            info.color2 = this.constructor.COLORS.color2;
+            info.color3 = this.constructor.COLORS.color3;
+        }
+        return info;
     }
 
     whenButtonPressed (args) {

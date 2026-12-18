@@ -7,6 +7,7 @@ const flasher = require('../../lib/webserial-flasher.js');
 
 const BOARD_FIRMWARE_IDS = {
     microbit: ['microbit'],
+    microbit2: ['microbit'],
     esp32: ['esp32', 'esp32s3', 'esp32c3'],
     pico: ['pico', 'picow', 'pico2']
 };
